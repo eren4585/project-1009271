@@ -20,3 +20,8 @@ CREATE TABLE IF NOT EXISTS sales (
     FOREIGN KEY (medicine_id) REFERENCES medicines(id),
     FOREIGN KEY (customer_id) REFERENCES customers(id)
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+);

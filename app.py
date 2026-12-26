@@ -1,6 +1,10 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, session
 from database import get_db
+from werkzeug.security import generate_password_hash, check_password_hash
+import sqlite3
 app = Flask(__name__)
+import os
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 @app.route("/")
 def home():
     return "Welcome to the pharmacy app"
@@ -128,6 +132,66 @@ def add_customer():
         return jsonify({"message": "Customer added successfully"}), 201
     finally:
         conn.close()
+@app.route("/register", methods=["POST"])
+def register():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    password = data.get("password")
 
+    if not isinstance(username, str) or not username.strip():
+        return jsonify({"error": "Invalid username"}), 400
+
+    if not isinstance(password, str) or len(password) < 8:
+        return jsonify({"error": "Invalid password"}), 400
+
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username.strip(), generate_password_hash(password))
+        )
+        conn.commit()
+        return jsonify({"message": "User registered"}), 201
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "Username already exists"}), 409
+    finally:
+        conn.close()
+
+
+@app.route("/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    password = data.get("password")
+
+    if not isinstance(username, str) or not isinstance(password, str):
+        return jsonify({"error": "Invalid data"}), 400
+
+    conn = get_db()
+    try:
+        user = conn.execute(
+            "SELECT * FROM users WHERE username = ?",
+            (username.strip(),)
+        ).fetchone()
+
+        if user and check_password_hash(user["password_hash"], password):
+            session["user_id"] = user["id"]
+            return jsonify({"message": "Login successful"})
+
+        return jsonify({"error": "Invalid credentials"}), 401
+    finally:
+        conn.close()
+@app.before_request
+def require_login():
+    if request.endpoint in ("medicines", "customers", "sales",
+                            "add_medicine", "add_customer", "add_sale"):
+        if "user_id" not in session:
+            return jsonify({"error": "Login required"}), 401
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"message": "Logged out"})
 if __name__ == "__main__":
-     app.run(debug=True)
+     app.run(debug=False)
