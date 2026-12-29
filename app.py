@@ -106,6 +106,56 @@ def add_medicine():
         return jsonify({"message": "Medicine added successfully"}), 201
     finally:
         conn.close()
+@app.route("/medicines/<int:medicine_id>", methods=["PUT"])
+def update_medicine(medicine_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid data"}), 400
+
+    name = data.get("name")
+    price = data.get("price")
+    stock = data.get("stock")
+
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({"error": "Invalid name"}), 400
+
+    if type(price) not in (int, float) or not 0 < price < float("inf"):
+        return jsonify({"error": "Invalid price"}), 400
+
+    if type(stock) is not int or stock < 0:
+        return jsonify({"error": "Invalid stock"}), 400
+
+    conn = get_db()
+
+    try:
+        cursor = conn.execute(
+            "UPDATE medicines SET name = ?, price = ?, stock = ? WHERE id = ?",
+            (name.strip(), price, stock, medicine_id)
+        )
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Medicine not found"}), 404
+
+        conn.commit()
+        return jsonify({"message": "Medicine updated successfully"}), 200
+    finally:
+        conn.close()
+@app.route("/medicines/<int:medicine_id>", methods=["DELETE"])
+def delete_medicine(medicine_id):
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM medicines WHERE id = ?", (medicine_id,)
+        )
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Medicine not found"}), 404
+        conn.commit()
+        return jsonify({"message": "Medicine deleted"}), 200
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        return jsonify({"error": "Medicine has related records"}), 409
+    finally:
+        conn.close()
 @app.route("/customers", methods=["POST"])
 def add_customer():
     data = request.get_json(silent=True)
@@ -184,8 +234,9 @@ def login():
         conn.close()
 @app.before_request
 def require_login():
-    if request.endpoint in ("medicines", "customers", "sales",
-                            "add_medicine", "add_customer", "add_sale"):
+       if request.endpoint in ("medicines", "customers", "sales",
+                            "add_medicine", "add_customer", "add_sale",
+                            "update_medicine", "delete_medicine"):
         if "user_id" not in session:
             return jsonify({"error": "Login required"}), 401
 

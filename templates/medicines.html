@@ -21,6 +21,7 @@
         <th>Medicine Name</th>
         <th>Price</th>
         <th>Stock</th>
+        <th>Actions</th>
     </tr>
 
     {% for medicine in medicines %}
@@ -28,6 +29,19 @@
         <td>{{ medicine.name }}</td>
         <td>{{ medicine.price }}</td>
         <td>{{ medicine.stock }}</td>
+        <td>
+    <button type="button" class="edit-medicine"
+        data-id="{{ medicine.id }}"
+        data-name="{{ medicine.name }}"
+        data-price="{{ medicine.price }}"
+        data-stock="{{ medicine.stock }}">
+        Edit
+    </button>
+    <button type="button" class="delete-medicine"
+        data-id="{{ medicine.id }}">
+    Delete
+</button>
+</td>
     </tr>
     {% endfor %}
 </table>
