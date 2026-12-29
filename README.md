@@ -19,10 +19,9 @@ A REST API for managing pharmacy operations using Python, Flask and SQLite.
 
 ## How to Run
 
-1. Install Flask: pip install flask
-2. Initialize the database using schema.sql
-3. Run: python app.py
-4. Open http://127.0.0.1:5000
+1. Install dependencies: pip install -r requirements.txt
+2. Run the application: flask run
+3. Open http://127.0.0.1:5000
 
 ## API Endpoints
 
