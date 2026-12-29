@@ -1,20 +1,21 @@
-from flask import Flask, jsonify, request, session
-from database import get_db
+from flask import Flask, jsonify, request, session, render_template
+from database import get_db, init_db
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 app = Flask(__name__)
+init_db()
 import os
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 @app.route("/")
 def home():
-    return "Welcome to the pharmacy app"
+    return render_template("index.html")
 
 @app.route("/medicines")
 def medicines():
     conn = get_db()
     rows = conn.execute("SELECT * FROM medicines").fetchall()
     conn.close()
-    return jsonify([dict(row) for row in rows])
+    return render_template("medicines.html", medicines=rows)
 @app.route("/customers")
 def customers():
     conn = get_db()
@@ -193,5 +194,11 @@ def require_login():
 def logout():
     session.clear()
     return jsonify({"message": "Logged out"})
+@app.route("/login", methods=["GET"])
+def login_page():
+    return render_template("login.html")
+@app.route("/register", methods=["GET"])
+def register_page():
+    return render_template("register.html")
 if __name__ == "__main__":
      app.run(debug=False)
