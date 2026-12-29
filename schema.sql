@@ -2,7 +2,8 @@ CREATE TABLE IF NOT EXISTS medicines (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     price REAL NOT NULL,
-    stock INTEGER NOT NULL
+    stock INTEGER NOT NULL,
+expiry_date TEXT
 );
 
 CREATE TABLE IF NOT EXISTS customers (

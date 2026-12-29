@@ -6,6 +6,7 @@ document.querySelectorAll(".edit-medicine").forEach(button => {
         document.getElementById("medicineName").value = button.dataset.name;
         document.getElementById("price").value = button.dataset.price;
         document.getElementById("stock").value = button.dataset.stock;
+        document.getElementById("expiryDate").value = button.dataset.expiryDate || "";
         document.querySelector("#medicineForm button").textContent = "Save Changes";
     });
 });
@@ -18,7 +19,8 @@ document.getElementById("medicineForm").addEventListener("submit", async functio
         body: JSON.stringify({
             name: document.getElementById("medicineName").value,
             price: Number(document.getElementById("price").value),
-            stock: Number(document.getElementById("stock").value)
+            stock: Number(document.getElementById("stock").value),
+expiry_date: document.getElementById("expiryDate").value || null
         })
     });
 

@@ -1,3 +1,5 @@
+from helpers import expiry_status
+from datetime import date
 from flask import Flask, jsonify, request, session, render_template
 from database import get_db, init_db
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -15,7 +17,7 @@ def medicines():
     conn = get_db()
     rows = conn.execute("SELECT * FROM medicines").fetchall()
     conn.close()
-    return render_template("medicines.html", medicines=rows)
+    return render_template("medicines.html", medicines=rows, expiry_status=expiry_status)
 @app.route("/customers")
 def customers():
     conn = get_db()
@@ -85,6 +87,13 @@ def add_medicine():
     name = data.get("name")
     price = data.get("price")
     stock = data.get("stock")
+    expiry_date = data.get("expiry_date")
+
+    if expiry_date is not None:
+        try:
+            expiry_date = date.fromisoformat(expiry_date).isoformat()
+        except (ValueError, TypeError):
+            return jsonify({"error": "Invalid expiry date"}), 400
 
     if not isinstance(name, str) or not name.strip():
         return jsonify({"error": "Invalid name"}), 400
@@ -99,8 +108,8 @@ def add_medicine():
 
     try:
         conn.execute(
-            "INSERT INTO medicines (name, price, stock) VALUES (?, ?, ?)",
-            (name.strip(), price, stock)
+           "INSERT INTO medicines (name, price, stock, expiry_date) VALUES (?, ?, ?, ?)",
+(name.strip(), price, stock, expiry_date)
         )
         conn.commit()
         return jsonify({"message": "Medicine added successfully"}), 201
@@ -116,7 +125,13 @@ def update_medicine(medicine_id):
     name = data.get("name")
     price = data.get("price")
     stock = data.get("stock")
+    expiry_date = data.get("expiry_date")
 
+    if expiry_date is not None:
+        try:
+            expiry_date = date.fromisoformat(expiry_date).isoformat()
+        except (ValueError, TypeError):
+            return jsonify({"error": "Invalid expiry date"}), 400
     if not isinstance(name, str) or not name.strip():
         return jsonify({"error": "Invalid name"}), 400
 
@@ -130,8 +145,8 @@ def update_medicine(medicine_id):
 
     try:
         cursor = conn.execute(
-            "UPDATE medicines SET name = ?, price = ?, stock = ? WHERE id = ?",
-            (name.strip(), price, stock, medicine_id)
+           "UPDATE medicines SET name = ?, price = ?, stock = ?, expiry_date = ? WHERE id = ?",
+(name.strip(), price, stock, expiry_date, medicine_id)
         )
         if cursor.rowcount == 0:
             return jsonify({"error": "Medicine not found"}), 404

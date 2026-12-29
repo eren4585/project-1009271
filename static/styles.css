@@ -81,3 +81,30 @@ button {
     border-radius: 6px;
     cursor: pointer;
 }
+.low-stock {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.in-stock {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+.expiry-expired {
+    color: #b91c1c;
+    font-weight: bold;
+}
+
+.expiry-expiring-soon {
+    color: #b45309;
+    font-weight: bold;
+}
+
+.expiry-valid {
+    color: #15803d;
+}

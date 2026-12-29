@@ -12,6 +12,8 @@
 
     <label for="stock">Stock</label>
     <input type="number" id="stock" min="0" step="1" required>
+    <label for="expiryDate">Expiry Date</label>
+<input type="date" id="expiryDate">
 
     <button type="submit">Add Medicine</button>
 </form>
@@ -21,6 +23,8 @@
         <th>Medicine Name</th>
         <th>Price</th>
         <th>Stock</th>
+        <th>Expiry Date</th>
+        <th>Status</th>
         <th>Actions</th>
     </tr>
 
@@ -30,11 +34,30 @@
         <td>{{ medicine.price }}</td>
         <td>{{ medicine.stock }}</td>
         <td>
+    {{ medicine.expiry_date or "Not Set" }}
+
+    {% if medicine.expiry_date %}
+        {% set expiry = expiry_status(medicine.expiry_date) %}
+        <div class="expiry-{{ expiry|lower|replace(' ', '-') }}">
+            {{ expiry }}
+        </div>
+    {% endif %}
+</td>
+        <td>
+    {% if medicine.stock < 5 %}
+        <span class="low-stock">Low Stock</span>
+    {% else %}
+        <span class="in-stock">In Stock</span>
+    {% endif %}
+</td>
+        <td>
     <button type="button" class="edit-medicine"
         data-id="{{ medicine.id }}"
         data-name="{{ medicine.name }}"
         data-price="{{ medicine.price }}"
-        data-stock="{{ medicine.stock }}">
+    
+        data-stock="{{ medicine.stock }}"
+data-expiry-date="{{ medicine.expiry_date or '' }}">
         Edit
     </button>
     <button type="button" class="delete-medicine"
